@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMF</title>
+  <style>
+    :root{--navy:#031F66;--navy2:#173B83;--red:#D9271C;--bg:#F4F6FA;--text:#182536;--muted:#6B7788;--line:#E2E8F0;--white:#FFFFFF;--green:#16834A}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    .hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#031F66,#173B83)}
+    .login-card{width:min(420px,100%);background:#fff;border-radius:18px;padding:30px;box-shadow:0 18px 50px #071a3038}
+    .brand{font-size:42px;font-weight:900;color:var(--navy);letter-spacing:2px;line-height:1.05;margin:2px 0 8px}.sub{color:var(--muted);font-size:13px;margin:3px 0;line-height:1.35}.brand-logo{width:148px;height:148px;object-fit:contain;display:block;margin:0 auto 12px}.login-card{text-align:center}.login-card form{text-align:left}.side-logo{width:76px;height:76px;object-fit:contain;display:block;margin:2px auto 12px;background:#fff;border-radius:50%;padding:3px}.side-brand{text-align:center}.side-sub{text-align:center}
+    label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,select,textarea{width:100%;border:1px solid #ccd5e1;border-radius:9px;padding:11px 12px;font:inherit;background:#fff;color:var(--text)}input:focus,select:focus,textarea:focus{outline:2px solid #C7D5F2;border-color:#315AA5}
+    button{border:0;border-radius:9px;padding:11px 15px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.1)}button.secondary{background:#e8eef6;color:var(--navy)}button.success{background:var(--green);color:#fff}button.danger{background:var(--red)}button:disabled{opacity:.5;cursor:wait}
+    .full{width:100%;margin-top:18px}.error{color:var(--red);font-size:13px;margin-top:12px}.shell{display:flex;min-height:100vh}
+    aside{width:235px;background:var(--navy);color:#fff;padding:22px 14px;flex-shrink:0}.side-brand{font-size:29px;font-weight:900;letter-spacing:1px;padding:4px 12px 2px}.side-sub{font-size:10px;color:#b9cce0;padding:0 12px 24px;line-height:1.5}
+    .navbtn{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:transparent;color:#dce7f3;margin:4px 0;padding:12px;border-radius:9px;font-weight:600}.navbtn.active,.navbtn:hover{background:#ffffff20;color:#fff}
+    main{flex:1;min-width:0;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.top h1{font-size:23px;margin:0}.userline{font-size:13px;color:var(--muted)}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 2px 8px #1a33500a}
+    .metric-label{font-size:12px;color:var(--muted)}.metric{font-size:24px;font-weight:800;color:var(--navy);margin-top:8px}.metric-sub{font-size:11px;color:var(--muted);margin-top:4px}
+    .panel{margin-bottom:18px}.panel h2{font-size:16px;margin:0 0 15px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.toolbar .field{flex:1;min-width:150px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.field.fullrow{grid-column:1/-1}
+    .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f7f9fc;color:#536174;font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+    .muted{color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:99px;background:#e7f5ed;color:#187344;padding:4px 9px;font-size:11px;font-weight:700}.pill.inactive{background:#fee2e2;color:#b91c1c}.pill.warn{background:#fef3c7;color:#92400e}.pill.info{background:#e0ecff;color:#1d4ed8}
+    .prog-bar{width:90px;height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}.prog-fill{height:100%;background:var(--navy);border-radius:99px}
+    .notice{padding:12px 14px;background:#fff7e8;border:1px solid #f3d7a6;border-radius:10px;color:#805313;font-size:13px;margin-bottom:16px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.empty{text-align:center;padding:28px;color:var(--muted)}.spinner{opacity:.7;font-size:13px}
+    .btn-sm{padding:6px 10px;font-size:12px;border-radius:7px}
+    .reject-note{display:block;font-size:11px;color:#b91c1c;margin-top:4px;white-space:normal;max-width:220px}
+    @media(max-width:900px){aside{width:190px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.shell{display:block}aside{width:100%;padding:12px;display:flex;align-items:center;gap:10px;overflow:auto}.side-logo{width:44px;height:44px;margin:0}.side-brand{font-size:20px;text-align:left}.side-sub{display:none}.navlist{display:flex;gap:4px}.navbtn{white-space:nowrap;width:auto;margin:0;padding:9px 11px;font-size:12px}main{padding:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.field.fullrow{grid-column:auto}.top h1{font-size:19px}}
+  </style>
+</head>
+<body>
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <img src="https://drive.google.com/thumbnail?id=1m0PxittrWyAIVEPjG2vvoJS4Yg3FxQHO&sz=w400" alt="Logo Rumah Amil Indonesia" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand">SIMF</div>
+      <div class="sub">Sistem Informasi Manajemen Fundraising</div>
+      <div class="sub">Rumah Amil Indonesia</div>
+      <form id="loginForm">
+        <label>Username</label><input id="username" autocomplete="username" required>
+        <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginBtn" class="full" type="submit">Masuk</button>
+        <div id="loginError" class="error"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="appView" class="shell hidden">
+    <aside>
+      <div>
+        <img src="https://drive.google.com/thumbnail?id=1m0PxittrWyAIVEPjG2vvoJS4Yg3FxQHO&sz=w200" alt="Logo SIMF" class="side-logo" onerror="this.style.display='none'">
+        <div class="side-brand">SIMF</div>
+        <div class="side-sub">SISTEM INFORMASI<br>MANAJEMEN FUNDRAISING</div>
+      </div>
+      <div class="navlist" id="navList">
+        <button class="navbtn active" data-page="dashboard">▦ Dashboard</button>
+        <button class="navbtn" data-page="donors">♙ Donatur</button>
+        <button class="navbtn" data-page="transactions">▤ Transaksi</button>
+        <button class="navbtn" data-page="setoran">❖ Setoran Donasi</button>
+        <button class="navbtn admin-only" data-page="programs">▣ Manajemen Program</button>
+        <button class="navbtn admin-only" data-page="rekenings">▤ Pilihan Rekening</button>
+        <button class="navbtn admin-only" data-page="amils">♧ Manajemen Amil</button>
+      </div>
+    </aside>
+    <main>
+      <div class="top">
+        <div><h1 id="pageTitle">Dashboard</h1><div id="userLine" class="userline"></div></div>
+        <button class="secondary" id="logoutBtn">Keluar</button>
+      </div>
+      <div id="content"><div class="spinner">Memuat data...</div></div>
+    </main>
+  </section>
+
+<script>
+  const state={token:null,user:null,programs:[],wilayah:[],today:'',monthStart:'',page:'dashboard',currentTransactions:[],txDonors:[],setoranFilters:null};
+  const $=id=>document.getElementById(id);
+  const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ===== CUSTOM POPUP PENGGANTI ALERT & CONFIRM BROWSER ===== */
+  function showPopup(message, title){
+    return new Promise(resolve=>{
+      const modal=$('simfDialogModal');
+      $('simfDialogTitle').textContent=title||'SIMF — Rumah Amil Indonesia';
+      $('simfDialogMsg').textContent=String(message||'');
+      const cancelBtn=$('simfDialogCancel');
+      const okBtn=$('simfDialogOk');
+      cancelBtn.style.display='none';
+      okBtn.textContent='OK';
+      okBtn.onclick=()=>{modal.style.display='none';resolve(true);};
+      modal.style.display='flex';
+      okBtn.focus();
+    });
+  }
+
+  function showConfirm(message, title){
+    return new Promise(resolve=>{
+      const modal=$('simfDialogModal');
+      $('simfDialogTitle').textContent=title||'Konfirmasi SIMF';
+      $('simfDialogMsg').textContent=String(message||'');
+      const cancelBtn=$('simfDialogCancel');
+      const okBtn=$('simfDialogOk');
+      cancelBtn.style.display='inline-block';
+      okBtn.textContent='Ya, Lanjutkan';
+      cancelBtn.onclick=()=>{modal.style.display='none';resolve(false);};
+      okBtn.onclick=()=>{modal.style.display='none';resolve(true);};
+      modal.style.display='flex';
+      okBtn.focus();
+    });
+  }
+
+  function call(fn,...args){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)))[fn](...args));}
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Memeriksa...';
+    try{const r=await call('login',$('username').value,$('password').value);state.token=r.token;state.user=r.user;const b=await call('getBootstrap',state.token);state.programs=b.programs;state.wilayah=b.wilayah;state.today=b.today;state.monthStart=b.monthStart||(b.today.slice(0,7)+'-01');showApp(b.dashboard);}
+    catch(err){$('loginError').textContent=err.message;}
+    finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Masuk ke SIMF';}
+  });
+  function showApp(dashboard){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userLine').textContent=state.user.name+' • '+state.user.role;
+    if(state.user.role!=='Admin')document.querySelectorAll('.admin-only').forEach(x=>x.classList.add('hidden'));
+    renderDashboard(dashboard);bindNav();}
+  function bindNav(){document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');go(b.dataset.page);}));}
+  async function go(page){
+    state.page=page;
+    const titles={dashboard:'Dashboard',donors:'Database Donatur',transactions:'Data Transaksi',setoran:'Setoran Donasi',amils:'Manajemen Amil',programs:'Manajemen Program',rekenings:'Pilihan Rekening'};
+    $('pageTitle').textContent=titles[page]||'SIMF';
+    $('content').innerHTML='<div class="spinner">Memuat...</div>';
+    try{
+      if(page==='dashboard')renderDashboard(await call('getDashboard',state.token,{from:state.monthStart,to:state.today}));
+      if(page==='donors')await renderDonors();
+      if(page==='transactions')await renderTransactions({from:state.today,to:state.today});
+      if(page==='setoran')await renderSetoran({from:state.monthStart,to:state.today});
+      if(page==='amils')await renderAmils();
+      if(page==='programs')await renderPrograms();
+      if(page==='rekenings')await renderRekenings();
+    }
+    catch(e){$('content').innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
+  }
+
+  function renderDashboard(d){
+    $('pageTitle').textContent='Dashboard Penghimpunan Rumah Amil Indonesia';
+    const subRows=(d.subProgramSummary||[]).map((r,i)=>`<tr>
+      <td>${i+1}</td>
+      <td>${esc(r.program)}</td>
+      <td>${esc(r.subProgram)}</td>
+      <td>${esc(r.tagline)}</td>
+      <td>${r.count}</td>
+      <td><strong>${money(r.nominal)}</strong></td>
+    </tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada transaksi donasi pada periode ini.</td></tr>';
+
+    const amilRows=(d.amilPerformance||[]).map((a,i)=>{
+      const pct=Number(a.visitPercent||0);
+      const barWidth=Math.min(pct,100);
+      const pillClass=pct>=75?'':(pct>=50?'warn':'inactive');
+      return `<tr>
+        <td>${i+1}</td>
+        <td><strong>${esc(a.name)}</strong></td>
+        <td>${esc(a.wilayah)}</td>
+        <td>${a.activeDonors}</td>
+        <td>${a.visitCount}</td>
+        <td>
+          <span class="prog-bar"><span class="prog-fill" style="width:${barWidth}%"></span></span>
+          <strong>${pct}%</strong>
+        </td>
+        <td>${money(a.nominal)}</td>
+        <td><span class="pill ${pillClass}">${esc(a.predikat)}</span></td>
+      </tr>`;
+    }).join('')||'<tr><td colspan="8" class="empty">Belum ada data amil aktif.</td></tr>';
+
+    $('content').innerHTML=`
+    <div class="panel"><h2>Filter Periode Dashboard</h2><div class="toolbar">
+      <div class="field"><label>Dari Tanggal</label><input type="date" id="dashFrom" value="${esc(d.from||state.monthStart)}"></div>
+      <div class="field"><label>Sampai Tanggal</label><input type="date" id="dashTo" value="${esc(d.to||state.today)}"></div>
+      <button id="applyDashFilter">Tampilkan</button>
+      <button class="secondary" id="monthDashFilter">Bulan Ini</button>
+      <button class="secondary" id="resetDashFilter">Hari Ini</button>
+    </div></div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="metric-label">Total Donasi (${esc(d.from||state.monthStart)} s.d. ${esc(d.to||state.today)})</div>
+        <div class="metric">${money(d.totalToday)}</div>
+        <div class="metric-sub">${d.transactionCount||0} transaksi berhasil</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Prosentase Kunjungan</div>
+        <div class="metric">${Number(d.visitPercent||0)}%</div>
+        <div class="metric-sub">${d.transactionCount||0} transaksi / ${d.activeDonorCount||0} donatur aktif</div>
+      </div>
+      <div class="card">
+        <div class="metric-label">Donatur Aktif</div>
+        <div class="metric">${d.activeDonorCount||0}</div>
+        <div class="metric-sub">Dari total ${d.donorCount||0} donatur terdaftar</div>
+      </div>
+      ${state.user.role==='Admin'
+        ?`<div class="card"><div class="metric-label">Amil Aktif</div><div class="metric">${d.amilCount||0}</div><div class="metric-sub">Tim penghimpunan aktif</div></div>`
+        :`<div class="card"><div class="metric-label">Predikat Etos Kunjungan</div><div class="metric" style="font-size:20px;">${esc((d.amilPerformance&&d.amilPerformance[0]&&d.amilPerformance[0].predikat)||'-')}</div><div class="metric-sub">Target 100% donatur aktif/bulan</div></div>`
+      }
+    </div>
+
+    <div class="actions">
+      <button onclick="go('donors')">Lihat Donatur</button>
+      <button onclick="go('transactions')">${state.user.role==='Admin'?'Lihat Transaksi':'Input / Lihat Transaksi'}</button>
+      <button class="secondary" onclick="go('setoran')">Setoran Donasi</button>
+    </div>
+
+    <div class="panel">
+      <h2>Summary Donasi Berdasarkan Sub Program & Tagline</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Program</th>
+              <th>Sub Program</th>
+              <th>Tagline</th>
+              <th>Jumlah Transaksi</th>
+              <th>Total Donasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${subRows}
+            ${(d.subProgramSummary&&d.subProgramSummary.length)?`<tr style="background:#f7f9fc;font-weight:700;">
+              <td colspan="4" style="text-align:right;">TOTAL</td>
+              <td>${d.transactionCount||0}</td>
+              <td>${money(d.totalToday)}</td>
+            </tr>`:''}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Etos Kerja Amil Berdasarkan Kunjungan Donatur</h2>
+      <p class="muted" style="margin:-8px 0 12px;">Rasio kunjungan dihitung dari <strong>Jumlah Transaksi ÷ Jumlah Donatur Berstatus Aktif</strong> pada masing-masing Amil.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Amil</th>
+              <th>Wilayah</th>
+              <th>Donatur Aktif</th>
+              <th>Jumlah Kunjungan / Transaksi</th>
+              <th>Prosentase Kunjungan</th>
+              <th>Total Penghimpunan</th>
+              <th>Kategori Etos Kerja</th>
+            </tr>
+          </thead>
+          <tbody>${amilRows}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+    $('applyDashFilter').onclick=()=>loadDashboardFilter();
+    $('monthDashFilter').onclick=()=>{$('dashFrom').value=state.monthStart;$('dashTo').value=state.today;loadDashboardFilter();};
+    $('resetDashFilter').onclick=()=>{$('dashFrom').value=state.today;$('dashTo').value=state.today;loadDashboardFilter();};
+  }
+  async function loadDashboardFilter(){const from=$('dashFrom').value,to=$('dashTo').value;if(from&&to&&from>to){await showPopup('Tanggal awal tidak boleh melewati tanggal akhir.','Peringatan');return;}try{renderDashboard(await call('getDashboard',state.token,{from:from,to:to}));}catch(e){await showPopup(e.message,'Gagal');}}
+
+  async function renderDonors(){
+    const rows=await call('listDonors',state.token,'');
+    const isAmil=state.user.role==='Amil';
+    const form=isAmil?`<div class="panel"><h2>Tambah Donatur</h2><form id="donorForm" class="form-grid">
+      <div class="field"><label>Panggilan</label><select name="panggilan"><option value="">Pilih</option><option>Bapak</option><option>Ibu</option><option>Mbak</option><option>Mas</option><option>Kakak</option><option>Owner</option></select></div>
+      <div class="field"><label>Nama Donatur *</label><input name="nama" required></div>
+      <div class="field"><label>Jenis Kelamin</label><select name="jenisKelamin"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+      <div class="field"><label>Jenis Donatur</label><select name="jenisDonatur"><option>Individu</option><option>Komunitas</option><option>Lembaga</option></select></div>
+      <div class="field"><label>No. WhatsApp</label><input name="noWa"></div><div class="field"><label>Alamat</label><input name="alamat"></div>
+      <div class="field"><label>Program pendaftaran</label><select name="program" id="donorProgram">${programOptions()}</select></div>
+      <div class="field"><label>Sub Program pendaftaran</label><select name="subProgram" id="donorSub"></select></div>
+      <div class="field"><label>Tagline pendaftaran</label><select name="tagline" id="donorTagline"><option value="">Pilih tagline</option></select></div>
+      <div class="field"><label>Keterangan</label><input name="keterangan"></div>
+      <div class="field fullrow"><button type="submit">Simpan Donatur</button></div>
+    </form></div>`:'';
+    $('content').innerHTML=`${form}
+    <div class="panel"><div class="toolbar"><div class="field"><label>Cari donatur</label><input id="donorSearch" placeholder="Nama, nomor WA, ID, tagline"></div><button onclick="searchDonors()">Cari</button></div>
+      ${state.user.role==='Admin'?'<p class="muted">Mode lihat saja: Admin tidak dapat menambahkan atau mengubah data donatur.</p>':''}
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama</th><th>WhatsApp</th><th>Program awal</th><th>Subprogram awal</th><th>Tagline</th><th>Status</th>${isAmil?'<th>Aksi</th>':''}</tr></thead><tbody id="donorRows">${donorTable(rows)}</tbody></table></div></div>`;
+    if(isAmil){
+      fillSubOptions('donorProgram','donorSub');
+      fillTaglineOptions('donorProgram','donorSub','donorTagline');
+      $('donorProgram').addEventListener('change',()=>{fillSubOptions('donorProgram','donorSub');fillTaglineOptions('donorProgram','donorSub','donorTagline');});
+      $('donorSub').addEventListener('change',()=>fillTaglineOptions('donorProgram','donorSub','donorTagline'));
+      $('donorForm').addEventListener('submit',saveDonorForm);
+    }
+  }
+  function programOptions(){const names=[...new Set(state.programs.map(p=>p.program))];return '<option value="">Pilih program</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');}
+  function fillSubOptions(programId,subId){const p=$(programId).value;const subs=[...new Set(state.programs.filter(x=>x.program===p).map(x=>x.subProgram))];$(subId).innerHTML='<option value="">Pilih sub program</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');}
+  function fillTaglineOptions(programId,subId,taglineId){const p=$(programId).value,s=$(subId).value;const match=state.programs.filter(x=>x.program===p&&x.subProgram===s&&x.tagline);$(taglineId).innerHTML='<option value="">Pilih tagline</option>'+match.map(x=>`<option value="${esc(x.tagline)}">${esc(x.tagline)}</option>`).join('');}
+  function donorTable(rows){
+    const isAmil=state.user&&state.user.role==='Amil';
+    const cols=isAmil?8:7;
+    return rows.length?rows.map(r=>{
+      const st=r['Status']||'Aktif';
+      const isAktif=st.toLowerCase()==='aktif';
+      const nextSt=isAktif?'Nonaktif':'Aktif';
+      const btnLabel=isAktif?'Nonaktifkan':'Aktifkan';
+      const actionCol=isAmil?`<td><button type="button" class="secondary" onclick="toggleDonorStatus('${esc(r['ID Donatur'])}','${nextSt}')">${btnLabel}</button></td>`:'';
+      return `<tr><td>${esc(r['ID Donatur'])}</td><td>${esc(r['Panggilan'])} ${esc(r['Nama Donatur'])}</td><td>${esc(r['No WA'])}</td><td>${esc(r['Program'])}</td><td>${esc(r['Sub Program'])}</td><td>${esc(r['Tagline']||'-')}</td><td><span class="pill ${isAktif?'':'inactive'}">${esc(st)}</span></td>${actionCol}</tr>`;
+    }).join(''):`<tr><td colspan="${cols}" class="empty">Belum ada data donatur.</td></tr>`;
+  }
+  async function toggleDonorStatus(id,status){
+    if(!(await showConfirm(`Ubah status donatur ${id} menjadi ${status}?`)))return;
+    try{
+      await call('setDonorStatus',state.token,id,status);
+      await searchDonors();
+    }catch(e){await showPopup(e.message,'Gagal');}
+  }
+  async function searchDonors(){const rows=await call('listDonors',state.token,$('donorSearch').value);$('donorRows').innerHTML=donorTable(rows);}
+  async function saveDonorForm(e){e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());try{await call('saveDonor',state.token,data);await showPopup('Donatur berhasil disimpan.','Berhasil');await renderDonors();}catch(err){await showPopup(err.message,'Gagal');}}
+  
+  async function renderTransactions(filters){
+    filters=filters||{from:state.today,to:state.today};
+    const [rows, donors] = await Promise.all([
+      call('listTransactions',state.token,filters),
+      call('listDonors',state.token,'')
+    ]);
+    state.currentTransactions=rows;
+    state.txDonors=donors;
+    const activeDonors=donors.filter(d=>String(d['Status']||'Aktif').toLowerCase()==='aktif');
+
+    const isTodayOnly=filters.from===state.today && filters.to===state.today;
+    const form=state.user.role==='Amil'?`<div class="panel"><h2>Input Donasi</h2><form id="txForm" class="form-grid">
+      <div class="field"><label>Tanggal Donasi *</label><input type="date" name="tanggal" value="${state.today}" required></div>
+      <div class="field"><label>Cari / Pilih Donatur *</label>
+        <input type="text" id="txDonorSearch" list="txDonorOptions" placeholder="Ketik nama atau nomor WhatsApp donatur" autocomplete="off" required>
+        <datalist id="txDonorOptions"><option value="Memuat data donatur..."></datalist>
+        <input type="hidden" name="donorId" id="txDonorId">
+      </div>
+      <div class="field"><label>Alamat Donatur</label><textarea id="txDonorAddress" rows="2" readonly placeholder="Alamat akan terisi otomatis setelah donatur dipilih"></textarea></div>
+      <div class="field"><label>Donasi Atas Nama</label><input name="atasNama" id="txAtasNama" placeholder="Kosongkan jika sama dengan nama donatur"></div>
+      <div class="field"><label>Program *</label><select name="program" id="txProgram" required>${programOptions()}</select></div>
+      <div class="field"><label>Sub Program *</label><select name="subProgram" id="txSub" required></select></div>
+      <div class="field"><label>Tagline</label><select name="tagline" id="txTagline"><option value="">Pilih tagline</option></select></div>
+      <div class="field"><label>Metode Donasi *</label><select name="metode" id="txMetode"><option>Tunai</option><option>Transfer</option></select></div>
+      <div class="field"><label id="txRekeningLabel">Pilihan Rekening</label><select name="rekening" id="txRekening"><option value="">Pilih rekening</option></select></div>
+      <div class="field"><label>Nominal (Rp) *</label><input type="number" name="nominal" min="1" step="1" required></div>
+      <div class="field fullrow"><label id="proofFileLabel">Bukti Transfer (dokumen atau kamera)</label>
+        <input type="file" id="proofFile" accept="image/*" capture="environment">
+        <input type="hidden" name="bukti" id="proofUrl">
+        <small class="muted" id="proofStatus">Pilih foto dari perangkat atau gunakan kamera pada ponsel.</small></div>
+      <div class="field fullrow"><button type="submit" id="saveTxBtn">Simpan Transaksi</button></div>
+    </form></div>`:'';
+    $('content').innerHTML=`${form}
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;">Riwayat Transaksi ${isTodayOnly?'(Hari Ini: '+esc(state.today)+')':''}</h2>
+          <button type="button" class="success" id="exportExcelBtn">📥 Export Excel Lengkap</button>
+        </div>
+        ${state.user.role==='Admin'?'<p class="muted">Mode lihat saja: Admin tidak dapat menginput transaksi donasi.</p>':''}
+        <div class="toolbar">
+          <div class="field"><label>Dari Tanggal</label><input type="date" id="trxFrom" value="${esc(filters.from||'')}"></div>
+          <div class="field"><label>Sampai Tanggal</label><input type="date" id="trxTo" value="${esc(filters.to||'')}"></div>
+          <div class="field"><label>Kata kunci (opsional)</label><input id="trxQuery" value="${esc(filters.query||'')}" placeholder="ID, nama, program"></div>
+          <button id="applyTrxFilter">Tampilkan</button>
+          <button class="secondary" id="todayTrxFilter">Hari Ini</button>
+          <button class="secondary" id="resetTrxFilter">Semua Tanggal</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>ID Transaksi</th><th>Tanggal</th><th>Donasi Atas Nama</th><th>Program</th><th>Sub Program</th><th>Tagline</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${transactionTable(rows)}</tbody></table></div>
+      </div>`;
+    $('applyTrxFilter').onclick=()=>applyTransactionFilter();
+    $('todayTrxFilter').onclick=()=>renderTransactions({from:state.today,to:state.today});
+    $('resetTrxFilter').onclick=()=>renderTransactions({});
+    $('exportExcelBtn').onclick=()=>exportTransactionsExcel();
+
+    if(state.user.role==='Amil'){
+      $('txDonorOptions').innerHTML=activeDonors.map(d=>{
+        const label=`${d['Nama Donatur']||''} — ${d['No WA']||d['ID Donatur']||''}`;
+        return `<option value="${esc(label)}"></option>`;
+      }).join('');
+      $('txDonorSearch').addEventListener('input',()=>{
+        const selected=activeDonors.find(d=>`${d['Nama Donatur']||''} — ${d['No WA']||d['ID Donatur']||''}`===$('txDonorSearch').value);
+        if(!selected){
+          $('txDonorId').value='';
+          $('txDonorAddress').value='';
+          $('txAtasNama').value='';
+        }
+      });
+      $('txDonorSearch').addEventListener('change',()=>{
+        const selected=activeDonors.find(d=>`${d['Nama Donatur']||''} — ${d['No WA']||d['ID Donatur']||''}`===$('txDonorSearch').value);
+        if(!selected){
+          $('txDonorId').value='';
+          $('txDonorAddress').value='';
+          return;
+        }
+        $('txDonorId').value=selected['ID Donatur'];
+        $('txDonorAddress').value=selected['Alamat']||'';
+        $('txAtasNama').value=selected['Nama Donatur']||'';
+        const defaultProgram=selected['Program']||'';
+        const defaultSub=selected['Sub Program']||'';
+        const defaultTagline=selected['Tagline']||'';
+        $('txProgram').value=defaultProgram;
+        fillSubOptions('txProgram','txSub');
+        $('txSub').value=defaultSub;
+        fillTagline();
+        if(defaultTagline)$('txTagline').value=defaultTagline;
+      });
+      const rekeningRows=await call('listActiveRekenings',state.token);
+      $('txRekening').innerHTML='<option value="">Pilih rekening</option>'+rekeningRows.map(r=>`<option value="${esc(r.label)}">${esc(r.label)}</option>`).join('');
+
+      const toggleTransferReq=()=>{
+        const isTransfer=$('txMetode').value.toLowerCase().includes('transfer');
+        $('txRekening').required=isTransfer;
+        $('proofFile').required=isTransfer && !$('proofUrl').value;
+        $('txRekeningLabel').textContent=isTransfer?'Pilihan Rekening *':'Pilihan Rekening';
+        $('proofFileLabel').textContent=isTransfer?'Bukti Transfer (Wajib untuk Metode Transfer) *':'Bukti Transfer (dokumen atau kamera)';
+      };
+      $('txMetode').addEventListener('change',toggleTransferReq);
+      toggleTransferReq();
+
+      $('proofFile').addEventListener('change',async ev=>{
+        const file=ev.target.files[0];
+        if(!file){
+          $('proofUrl').value='';
+          toggleTransferReq();
+          return;
+        }
+        if(file.size>8*1024*1024){
+          await showPopup('Ukuran foto maksimal 8 MB.','Peringatan');
+          ev.target.value='';
+          $('proofUrl').value='';
+          toggleTransferReq();
+          return;
+        }
+        $('proofUrl').value='';
+        $('proofStatus').textContent='Mengunggah bukti ke Google Drive...';
+        $('saveTxBtn').disabled=true;
+        const reader=new FileReader();
+        reader.onload=async()=>{
+          try{
+            $('proofUrl').value=await call('uploadDonationProof',state.token,reader.result,file.name);
+            $('proofStatus').textContent='✓ Bukti berhasil diunggah.';
+            toggleTransferReq();
+          }catch(err){
+            $('proofUrl').value='';
+            $('proofStatus').textContent='Gagal unggah: '+err.message;
+            await showPopup(err.message,'Gagal Unggah');
+          }finally{
+            $('saveTxBtn').disabled=false;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      fillSubOptions('txProgram','txSub');
+      $('txProgram').addEventListener('change',()=>{fillSubOptions('txProgram','txSub');fillTagline();});
+      $('txSub').addEventListener('change',fillTagline);
+      $('txForm').addEventListener('submit',saveTxForm);
+    }
+  }
+
+  /* ==================== MENU SETORAN DONASI (AMIL & ADMIN) ==================== */
+  async function renderSetoran(filters){
+    filters=filters||{from:state.monthStart,to:state.today};
+    state.setoranFilters=filters;
+    const isAdmin=state.user.role==='Admin';
+
+    const tasks=[call('getSetoranData',state.token,filters)];
+    if(!isAdmin)tasks.push(call('listActiveRekenings',state.token));
+    else tasks.push(call('listAmils',state.token));
+
+    const [res, extraList]=await Promise.all(tasks);
+    const sum=res.summary||{};
+    const items=res.items||[];
+
+    const entryPanel=!isAdmin?`
+      <div class="panel">
+        <h2>Entry Setoran Donasi (Tunai)</h2>
+        <p class="muted" style="margin:-8px 0 12px;">Donasi bermetode <strong>Transfer</strong> pada menu Transaksi otomatis masuk antrean verifikasi di bawah. Gunakan form ini khusus untuk menyetorkan penerimaan <strong>Tunai</strong>.</p>
+        <form id="setoranForm" class="form-grid">
+          <div class="field">
+            <label>Pilih Bulan Setoran *</label>
+            <input type="month" name="bulan" value="${esc(res.defaultMonth||state.today.slice(0,7))}" required>
+          </div>
+          <div class="field">
+            <label>Nominal Setoran (Rp) *</label>
+            <input type="number" name="nominal" id="setoranNominal" min="1" step="1" placeholder="Contoh: 500000" required>
+          </div>
+          <div class="field">
+            <label>Bank Tujuan *</label>
+            <select name="bankTujuan" required>
+              <option value="">Pilih rekening tujuan lembaga</option>
+              ${(extraList||[]).map(r=>`<option value="${esc(r.label)}">${esc(r.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Bukti Setoran (Format JPEG/JPG) *</label>
+            <input type="file" id="setoranProofFile" accept=".jpg,.jpeg,image/jpeg" required>
+            <input type="hidden" name="buktiUrl" id="setoranProofUrl">
+            <small class="muted" id="setoranProofStatus">Wajib file gambar berformat JPEG (.jpg / .jpeg).</small>
+          </div>
+          <div class="field fullrow">
+            <label>Keterangan</label>
+            <input name="keterangan" placeholder="Catatan tambahan setoran (opsional)">
+          </div>
+          <div class="field fullrow">
+            <button type="submit" id="saveSetoranBtn">Kirim Setoran untuk Verifikasi</button>
+          </div>
+        </form>
+      </div>`
+      :`<div class="notice"><strong>Mode Verifikasi Admin:</strong> Periksa bukti transfer/setoran Amil sebelum menekan <strong>Approve</strong>. Setoran yang disetujui otomatis mengurangi nominal <em>Sisa Harus Disetor</em>.</div>`;
+
+    const adminFilterFields=isAdmin?`
+      <div class="field">
+        <label>Filter Amil</label>
+        <select id="setoranFilterAmil">
+          <option value="">Semua Amil</option>
+          ${(extraList||[]).map(a=>`<option value="${esc(a.id)}" ${filters.amilId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
+        </select>
+      </div>`:'';
+
+    const tableRows=items.length?items.map(it=>{
+      const stLow=String(it.status||'').toLowerCase();
+      let pillClass='warn';
+      if(stLow==='approved')pillClass='';
+      else if(stLow==='rejected')pillClass='inactive';
+      else if(stLow.includes('transfer'))pillClass='info';
+
+      const buktiLink=it.buktiUrl
+        ?`<a href="${esc(it.buktiUrl)}" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700;text-decoration:none;">🖼️ Lihat Bukti</a>`
+        :'<span class="muted">-</span>';
+
+      const rejectInfo=(stLow==='rejected'&&it.alasanReject)
+        ?`<span class="reject-note">Alasan: ${esc(it.alasanReject)}</span>`:'';
+
+      let aksiCol='<span class="muted">-</span>';
+      if(isAdmin&&stLow==='pending'){
+        aksiCol=`<div style="display:flex;gap:6px;">
+          <button type="button" class="success btn-sm" onclick="approveSetoranItem('${esc(it.id)}','${esc(it.amilName)}',${Number(it.nominal||0)})">✓ Approve</button>
+          <button type="button" class="danger btn-sm" onclick="openRejectModal('${esc(it.id)}','${esc(it.amilName)}')">✕ Reject</button>
+        </div>`;
+      }else if(stLow==='approved'||stLow==='rejected'){
+        aksiCol=`<small class="muted">${esc(it.diprosesOleh||'-')}</small>`;
+      }
+
+      return `<tr>
+        <td><strong>${esc(it.id)}</strong><br><small class="muted">${esc(it.jenis)}</small></td>
+        <td>${esc(it.tanggal)}<br><small class="muted">Bulan: ${esc(it.bulan)}</small></td>
+        ${isAdmin?`<td>${esc(it.amilName)}</td>`:''}
+        <td><strong>${money(it.nominal)}</strong></td>
+        <td>${esc(it.bankTujuan)}</td>
+        <td>${buktiLink}</td>
+        <td style="white-space:normal;max-width:200px;">${esc(it.keterangan||'-')}</td>
+        <td><span class="pill ${pillClass}">${esc(it.status)}</span>${rejectInfo}</td>
+        <td>${aksiCol}</td>
+      </tr>`;
+    }).join(''):`<tr><td colspan="${isAdmin?9:8}" class="empty">Belum ada data setoran maupun transaksi transfer pada periode ini.</td></tr>`;
+
+    $('content').innerHTML=`
+      <div class="panel">
+        <h2>Filter Periode Setoran</h2>
+        <div class="toolbar">
+          <div class="field"><label>Dari Tanggal</label><input type="date" id="setoranFrom" value="${esc(res.from||state.monthStart)}"></div>
+          <div class="field"><label>Sampai Tanggal</label><input type="date" id="setoranTo" value="${esc(res.to||state.today)}"></div>
+          ${adminFilterFields}
+          <div class="field">
+            <label>Status</label>
+            <select id="setoranFilterStatus">
+              <option value="">Semua Status</option>
+              <option value="Pending" ${filters.status==='Pending'?'selected':''}>Pending (Menunggu Approval)</option>
+              <option value="Approved" ${filters.status==='Approved'?'selected':''}>Approved</option>
+              <option value="Rejected" ${filters.status==='Rejected'?'selected':''}>Rejected</option>
+            </select>
+          </div>
+          <button id="applySetoranFilter">Tampilkan</button>
+          <button class="secondary" id="monthSetoranFilter">Bulan Berjalan</button>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="metric-label">Donasi Metode Tunai</div>
+          <div class="metric">${money(sum.totalTunai)}</div>
+          <div class="metric-sub">Wajib disetorkan ke rekening</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Donasi Metode Transfer</div>
+          <div class="metric" style="color:#1d4ed8;">${money(sum.totalTransfer)}</div>
+          <div class="metric-sub">Otomatis masuk antrean verifikasi</div>
+        </div>
+        <div class="card">
+          <div class="metric-label">Sudah Disetor (Approved)</div>
+          <div class="metric" style="color:var(--green);">${money(sum.totalApproved)}</div>
+          <div class="metric-sub">Menunggu approval: ${money(sum.totalPending)}</div>
+        </div>
+        <div class="card" style="border-color:${Number(sum.sisaHarusDisetor||0)>0?'#f59e0b':'var(--line)'};">
+          <div class="metric-label">Sisa Harus Disetor</div>
+          <div class="metric" style="color:${Number(sum.sisaHarusDisetor||0)>0?'var(--red)':'var(--green)'};">${money(sum.sisaHarusDisetor)}</div>
+          <div class="metric-sub">Total donasi dikurangi setoran Approved</div>
+        </div>
+      </div>
+
+      ${entryPanel}
+
+      <div class="panel">
+        <h2>Daftar Setoran Donasi & Transfer Otomatis</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID / Jenis</th>
+                <th>Tanggal / Bulan</th>
+                ${isAdmin?'<th>Nama Amil</th>':''}
+                <th>Nominal</th>
+                <th>Bank Tujuan</th>
+                <th>Bukti</th>
+                <th>Keterangan</th>
+                <th>Status</th>
+                <th>Aksi / Verifikator</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      </div>`;
+
+    $('applySetoranFilter').onclick=async()=>{
+      const nextFilters={
+        from:$('setoranFrom').value,
+        to:$('setoranTo').value,
+        status:$('setoranFilterStatus').value
+      };
+      if(isAdmin&&$('setoranFilterAmil'))nextFilters.amilId=$('setoranFilterAmil').value;
+      if(nextFilters.from&&nextFilters.to&&nextFilters.from>nextFilters.to){
+        await showPopup('Tanggal awal tidak boleh melewati tanggal akhir.','Peringatan');return;
+      }
+      renderSetoran(nextFilters);
+    };
+    $('monthSetoranFilter').onclick=()=>renderSetoran({from:state.monthStart,to:state.today});
+
+    if(!isAdmin){
+      $('setoranProofFile').addEventListener('change',async ev=>{
+        const file=ev.target.files[0];
+        if(!file)return;
+        const isJpeg=/^image\/jpe?g$/i.test(file.type)||/\.jpe?g$/i.test(file.name);
+        if(!isJpeg){
+          await showPopup('Format bukti setoran wajib file JPEG (.jpg atau .jpeg).','Peringatan');
+          ev.target.value='';
+          $('setoranProofUrl').value='';
+          $('setoranProofStatus').textContent='Format ditolak. Pilih file .jpg / .jpeg.';
+          return;
+        }
+        $('setoranProofStatus').textContent='Memproses & mengunggah bukti JPEG ke Drive...';
+        try{
+          const compressedDataUrl=await compressJpegFile_(file,1280,0.82);
+          const url=await call('uploadSetoranProof',state.token,compressedDataUrl,file.name);
+          $('setoranProofUrl').value=url;
+          $('setoranProofStatus').textContent='✓ Bukti JPEG berhasil diunggah ke folder Setoran.';
+        }catch(err){
+          $('setoranProofUrl').value='';
+          $('setoranProofStatus').textContent='Gagal: '+err.message;
+          await showPopup(err.message,'Gagal Unggah');
+        }
+      });
+
+      $('setoranForm').addEventListener('submit',async e=>{
+        e.preventDefault();
+        const formData=Object.fromEntries(new FormData(e.target).entries());
+        if(!formData.buktiUrl){
+          await showPopup('Silakan unggah bukti setoran berformat JPEG terlebih dahulu hingga selesai.','Peringatan');
+          return;
+        }
+        const btn=$('saveSetoranBtn');
+        btn.disabled=true;
+        btn.textContent='Menyimpan setoran...';
+        try{
+          await call('saveSetoran',state.token,formData);
+          await showPopup('Pengajuan setoran berhasil dikirim dan menunggu approval Admin.','Berhasil');
+          await renderSetoran(state.setoranFilters||{from:state.monthStart,to:state.today});
+        }catch(err){
+          await showPopup(err.message,'Gagal');
+        }finally{
+          btn.disabled=false;
+          btn.textContent='Kirim Setoran untuk Verifikasi';
+        }
+      });
+    }
+  }
+
+  function compressJpegFile_(file,maxDim,quality){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error('Gagal membaca file gambar.'));
+      reader.onload=e=>{
+        const img=new Image();
+        img.onerror=()=>reject(new Error('File bukan gambar JPEG yang valid.'));
+        img.onload=()=>{
+          let w=img.width,h=img.height;
+          if(w>maxDim||h>maxDim){
+            if(w>h){h=Math.round(h*maxDim/w);w=maxDim;}
+            else{w=Math.round(w*maxDim/h);h=maxDim;}
+          }
+          const canvas=document.createElement('canvas');
+          canvas.width=w;canvas.height=h;
+          const ctx=canvas.getContext('2d');
+          ctx.fillStyle='#FFFFFF';
+          ctx.fillRect(0,0,w,h);
+          ctx.drawImage(img,0,0,w,h);
+          resolve(canvas.toDataURL('image/jpeg',quality||0.82));
+        };
+        img.src=e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function approveSetoranItem(id,amilName,nominal){
+    if(!(await showConfirm(`Setujui (Approve) setoran ${id} dari ${amilName} sebesar ${money(nominal)}?`)))return;
+    try{
+      await call('processSetoran',state.token,id,'Approved','');
+      await showPopup('Setoran berhasil di-Approve. Nominal yang harus disetor otomatis berkurang.','Berhasil');
+      await renderSetoran(state.setoranFilters||{from:state.monthStart,to:state.today});
+    }catch(err){await showPopup(err.message,'Gagal');}
+  }
+
+  function openRejectModal(id,amilName){
+    $('rejectSetoranId').value=id;
+    $('rejectSetoranLabel').textContent=`Tolak setoran ${id} (${amilName})`;
+    $('rejectReasonInput').value='';
+    $('rejectModal').style.display='flex';
+    $('rejectReasonInput').focus();
+  }
+
+  function closeRejectModal(){
+    $('rejectModal').style.display='none';
+  }
+
+  async function submitRejectSetoran(){
+    const id=$('rejectSetoranId').value;
+    const reason=$('rejectReasonInput').value.trim();
+    if(!reason){
+      await showPopup('Alasan penolakan (reject) wajib diisi.','Peringatan');
+      $('rejectReasonInput').focus();
+      return;
+    }
+    const btn=$('confirmRejectBtn');
+    btn.disabled=true;
+    btn.textContent='Memproses...';
+    try{
+      await call('processSetoran',state.token,id,'Rejected',reason);
+      closeRejectModal();
+      await showPopup('Setoran telah ditolak (Rejected) beserta alasannya.','Informasi');
+      await renderSetoran(state.setoranFilters||{from:state.monthStart,to:state.today});
+    }catch(err){
+      await showPopup(err.message,'Gagal');
+    }finally{
+      btn.disabled=false;
+      btn.textContent='Simpan Penolakan';
+    }
+  }
+
+  async function exportTransactionsExcel(){
+    const rows=state.currentTransactions||[];
+    if(!rows.length){await showPopup('Tidak ada data transaksi pada periode ini untuk diexport.','Informasi');return;}
+
+    const btn=$('exportExcelBtn');
+    const origText=btn.textContent;
+    btn.disabled=true;
+    btn.textContent='Menyiapkan data...';
+
+    try {
+      let donors=state.txDonors||[];
+      if(!donors.length){donors=await call('listDonors',state.token,'');state.txDonors=donors;}
+      const donorMap={};
+      donors.forEach(d=>{if(d['ID Donatur'])donorMap[String(d['ID Donatur']).trim()]=d;});
+
+      const amilMap={};
+      if(state.user && state.user.role==='Admin'){
+        try{
+          const amils=await call('listAmils',state.token);
+          amils.forEach(a=>{if(a.id)amilMap[String(a.id).trim()]=a;});
+        }catch(e){}
+      }
+
+      const from=$('trxFrom')?.value||'Semua';
+      const to=$('trxTo')?.value||'Semua';
+      let total=0;
+
+      const bodyRows=rows.map((r,idx)=>{
+        const nom=Number(r['Nominal']||0);
+        total+=nom;
+        const donorId=String(r['ID Donatur']||'').trim();
+        const d=donorMap[donorId]||{};
+        const amilId=String(r['ID Amil']||r['Amil ID']||'').trim();
+        const a=amilMap[amilId]||{};
+
+        const panggilan=r['Panggilan']||d['Panggilan']||'-';
+        const namaDonatur=d['Nama Donatur']||r['Nama Donatur']||r['Donasi Atas Nama']||'-';
+        const atasNama=r['Donasi Atas Nama']||namaDonatur;
+        const jk=d['Jenis Kelamin']||r['Jenis Kelamin']||'-';
+        const jenisDonatur=d['Jenis Donatur']||r['Jenis Donatur']||'-';
+        const noWa=d['No WA']||r['No WA']||'-';
+        const alamat=d['Alamat']||r['Alamat']||'-';
+        const ketDonatur=d['Keterangan']||r['Keterangan']||'-';
+        const namaAmil=r['Nama Amil']||r['Amil']||a.name||(state.user.role==='Amil'?state.user.name:'-');
+        const wilayah=r['Wilayah']||a.wilayah||(state.user.wilayah||'-');
+        const bukti=r['Bukti Transfer']||r['Bukti']||'-';
+        const waktu=r['Waktu Input']||r['Timestamp']||'-';
+
+        return `<tr>
+          <td>${idx+1}</td>
+          <td>${esc(r['ID Transaksi'])}</td>
+          <td>${esc(r['Tanggal Donasi'])}</td>
+          <td>${esc(waktu)}</td>
+          <td>${esc(donorId||'-')}</td>
+          <td>${esc(panggilan)}</td>
+          <td>${esc(namaDonatur)}</td>
+          <td>${esc(atasNama)}</td>
+          <td>${esc(jk)}</td>
+          <td>${esc(jenisDonatur)}</td>
+          <td style="mso-number-format:'\\@';">${esc(noWa)}</td>
+          <td>${esc(alamat)}</td>
+          <td>${esc(ketDonatur)}</td>
+          <td>${esc(r['Program']||'-')}</td>
+          <td>${esc(r['Sub Program']||'-')}</td>
+          <td>${esc(r['Tagline']||'-')}</td>
+          <td>${esc(r['Metode Donasi']||'-')}</td>
+          <td>${esc(r['Pilihan Rekening']||'-')}</td>
+          <td>${nom}</td>
+          <td>${esc(amilId||'-')}</td>
+          <td>${esc(namaAmil)}</td>
+          <td>${esc(wilayah)}</td>
+          <td>${esc(r['Status Transaksi']||'-')}</td>
+          <td>${esc(bukti)}</td>
+        </tr>`;
+      }).join('');
+
+      const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"></head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr style="background:#031F66;color:#ffffff;font-weight:bold;">
+                <th>No</th>
+                <th>ID Transaksi</th>
+                <th>Tanggal Donasi</th>
+                <th>Waktu Input</th>
+                <th>ID Donatur</th>
+                <th>Panggilan</th>
+                <th>Nama Donatur</th>
+                <th>Donasi Atas Nama</th>
+                <th>Jenis Kelamin</th>
+                <th>Jenis Donatur</th>
+                <th>No. WhatsApp</th>
+                <th>Alamat Lengkap</th>
+                <th>Keterangan Donatur</th>
+                <th>Program</th>
+                <th>Sub Program</th>
+                <th>Tagline</th>
+                <th>Metode Donasi</th>
+                <th>Pilihan Rekening</th>
+                <th>Nominal (Rp)</th>
+                <th>ID Amil</th>
+                <th>Nama Amil</th>
+                <th>Wilayah</th>
+                <th>Status Transaksi</th>
+                <th>Link Bukti Transfer</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows}
+              <tr style="font-weight:bold;background:#f1f5f9;">
+                <td colspan="18" style="text-align:right;">TOTAL PENGHIMPUNAN</td>
+                <td>${total}</td>
+                <td colspan="5"></td>
+              </tr>
+            </tbody>
+          </table>
+        </body>
+      </html>`;
+
+      const blob=new Blob(['\ufeff',html],{type:'application/vnd.ms-excel;charset=utf-8;'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download=`Rekap_Lengkap_SIMF_${from}_sd_${to}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } finally {
+      btn.disabled=false;
+      btn.textContent=origText;
+    }
+  }
+
+  async function applyTransactionFilter(){const from=$('trxFrom').value,to=$('trxTo').value,query=$('trxQuery').value;if(from&&to&&from>to){await showPopup('Tanggal awal tidak boleh melewati tanggal akhir.','Peringatan');return;}try{await renderTransactions({from:from,to:to,query:query});}catch(e){await showPopup(e.message,'Gagal');}}
+  function fillTagline(){fillTaglineOptions('txProgram','txSub','txTagline');}
+  function transactionTable(rows){return rows.length?rows.map(r=>`<tr><td>${esc(r['ID Transaksi'])}</td><td>${esc(r['Tanggal Donasi'])}</td><td>${esc(r['Donasi Atas Nama'])}</td><td>${esc(r['Program'])}</td><td>${esc(r['Sub Program'])}</td><td>${esc(r['Tagline'])}</td><td>${money(r['Nominal'])}</td><td><span class="pill">${esc(r['Status Transaksi'])}</span></td><td><button type="button" class="secondary" onclick="openReceiptModal('${esc(r['ID Transaksi'])}')">📄 Kuitansi / WA</button></td></tr>`).join(''):'<tr><td colspan="9" class="empty">Belum ada transaksi pada tanggal ini.</td></tr>';}
+  async function saveTxForm(e){
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.target).entries());
+    if(!data.donorId){await showPopup('Pilih donatur aktif dari daftar yang tersedia.','Peringatan');$('txDonorSearch').focus();return;}
+    const isTransfer=String(data.metode||'').toLowerCase().includes('transfer');
+    if(isTransfer && !data.rekening){
+      await showPopup('Pilihan rekening wajib dipilih untuk metode Transfer.','Peringatan');
+      $('txRekening').focus();
+      return;
+    }
+    if(isTransfer && !data.bukti){
+      await showPopup('Bukti transfer wajib diunggah terlebih dahulu untuk metode Transfer.','Peringatan');
+      $('proofFile').focus();
+      return;
+    }
+    const btn=$('saveTxBtn');
+    btn.disabled=true;
+    btn.textContent='Menyimpan transaksi...';
+    try{
+      await call('saveTransaction',state.token,data);
+      await showPopup('Transaksi berhasil disimpan dan otomatis masuk rekap'+(isTransfer?' serta antrean verifikasi Setoran.':'.'),'Berhasil');
+      await renderTransactions({from:state.today,to:state.today});
+    }catch(err){
+      await showPopup(err.message,'Gagal');
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent='Simpan Transaksi';}
+    }
+  }
+
+  async function renderPrograms(){
+    if(state.user.role!=='Admin')throw new Error('Menu program hanya dapat diakses Admin.');
+    const rows=await call('listPrograms',state.token);
+    $('content').innerHTML=`
+      <div class="panel"><h2 id="programFormTitle">Tambah Program Baru</h2>
+        <form id="programForm" class="form-grid"><input type="hidden" name="id">
+          <div class="field"><label>Program Utama *</label><select name="program" required><option value="">Pilih program utama</option>${['Pendidikan','Kesehatan','Dakwah','Sosial','Kemanusiaan'].map(p=>`<option>${p}</option>`).join('')}</select></div>
+          <div class="field"><label>Sub Program *</label><input name="subProgram" required maxlength="100"></div>
+          <div class="field"><label>Tagline / Cabang (opsional)</label><input name="tagline" maxlength="100" placeholder="Boleh dikosongkan"></div>
+          <div class="field fullrow actions"><button type="submit" id="programSaveBtn">Simpan Program</button><button type="button" class="secondary hidden" id="cancelProgramEdit">Batal</button></div>
+        </form></div>
+      <div class="panel"><h2>Daftar Program</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Program Utama</th><th>Sub Program</th><th>Tagline</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.program)}</td><td>${esc(r.subProgram)}</td><td>${esc(r.tagline||'-')}</td><td>${esc(r.status||'Aktif')}</td><td><div class="actions"><button class="secondary edit-program" data-id="${esc(r.id)}">Edit</button><button class="secondary" onclick="toggleProgram('${esc(r.id)}','${r.status==='Aktif'?'Nonaktif':'Aktif'}')">${r.status==='Aktif'?'Nonaktifkan':'Aktifkan'}</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada program.</td></tr>'}
+      </tbody></table></div></div>`;
+    const form=$('programForm');
+    form.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form).entries());const id=d.id;delete d.id;try{if(id)await call('updateProgram',state.token,id,d);else await call('createProgram',state.token,d);state.programs=await call('getBootstrap',state.token).then(x=>x.programs);await showPopup('Data program berhasil disimpan.','Berhasil');await renderPrograms();}catch(err){await showPopup(err.message,'Gagal');}});
+    $('cancelProgramEdit').onclick=()=>{form.reset();form.elements.id.value='';$('programFormTitle').textContent='Tambah Program Baru';$('programSaveBtn').textContent='Simpan Program';$('cancelProgramEdit').classList.add('hidden');};
+    document.querySelectorAll('.edit-program').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id===b.dataset.id);form.elements.id.value=r.id;form.elements.program.value=r.program;form.elements.subProgram.value=r.subProgram;form.elements.tagline.value=r.tagline||'';$('programFormTitle').textContent='Edit Program';$('programSaveBtn').textContent='Simpan Perubahan';$('cancelProgramEdit').classList.remove('hidden');form.scrollIntoView({behavior:'smooth'});});
+  }
+  async function toggleProgram(id,status){try{await call('setProgramStatus',state.token,id,status);state.programs=await call('getBootstrap',state.token).then(x=>x.programs);await renderPrograms();}catch(e){await showPopup(e.message,'Gagal');}}
+  async function renderRekenings(){
+    const rows=await call('listRekenings',state.token);
+    $('content').innerHTML=`<div class="panel"><h2 id="rekeningTitle">Tambah Pilihan Rekening</h2><form id="rekeningForm" class="form-grid"><input type="hidden" name="id">
+      <div class="field"><label>Nama Bank / Metode *</label><input name="bank" required placeholder="Contoh: BSI"></div>
+      <div class="field"><label>Nomor Rekening *</label><input name="nomor" required></div>
+      <div class="field"><label>Atas Nama *</label><input name="atasNama" required></div>
+      <div class="field fullrow actions"><button>Simpan</button><button type="button" class="secondary hidden" id="cancelRekening">Batal</button></div></form></div>
+      <div class="panel"><h2>Daftar Pilihan Rekening</h2><div class="table-wrap"><table><thead><tr><th>Bank</th><th>Nomor</th><th>Atas Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${esc(r.bank)}</td><td>${esc(r.nomor)}</td><td>${esc(r.atasNama)}</td><td>${esc(r.status)}</td><td><div class="actions"><button class="secondary edit-rekening" data-id="${esc(r.id)}">Edit</button><button class="secondary" onclick="toggleRekening('${esc(r.id)}','${r.status==='Aktif'?'Nonaktif':'Aktif'}')">${r.status==='Aktif'?'Nonaktifkan':'Aktifkan'}</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada rekening.</td></tr>'}</tbody></table></div></div>`;
+    const f=$('rekeningForm');
+    f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const id=d.id;delete d.id;try{if(id)await call('updateRekening',state.token,id,d);else await call('saveRekening',state.token,d);await renderRekenings();}catch(err){await showPopup(err.message,'Gagal');}};
+    $('cancelRekening').onclick=()=>{f.reset();f.elements.id.value='';$('rekeningTitle').textContent='Tambah Pilihan Rekening';$('cancelRekening').classList.add('hidden');};
+    document.querySelectorAll('.edit-rekening').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id===b.dataset.id);f.elements.id.value=r.id;f.elements.bank.value=r.bank;f.elements.nomor.value=r.nomor;f.elements.atasNama.value=r.atasNama;$('rekeningTitle').textContent='Edit Rekening';$('cancelRekening').classList.remove('hidden');f.scrollIntoView({behavior:'smooth'});});
+  }
+  async function toggleRekening(id,status){try{await call('setRekeningStatus',state.token,id,status);await renderRekenings();}catch(e){await showPopup(e.message,'Gagal');}}
+
+  async function renderAmils(){
+    const amils=await call('listAmils',state.token);
+    $('content').innerHTML=`<div class="panel"><h2>Tambah Akun Amil</h2><form id="amilForm" class="form-grid">
+      <div class="field"><label>Nama *</label><input name="nama" required></div><div class="field"><label>Username *</label><input name="username" required></div>
+      <div class="field"><label>Password awal * (minimal 4 karakter)</label><input type="password" name="password" minlength="4" required></div>
+      <div class="field"><label>No. WhatsApp</label><input name="noWa"></div><div class="field"><label>Alamat</label><input name="alamat"></div>
+      <div class="field"><label>Wilayah</label><select name="wilayah"><option value="">Pilih wilayah</option>${["DI. Yogyakarta","Jateng 1","Jateng 2","Jateng 3","Jatim","Solo Raya"].map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join("")}</select></div>
+      <div class="field fullrow"><button type="submit">Buat Akun Amil</button></div></form></div>
+      <div class="panel hidden" id="editAmilPanel"><h2>Edit Data Amil</h2><form id="editAmilForm" class="form-grid">
+        <input type="hidden" name="id">
+        <div class="field"><label>Nama *</label><input name="nama" required></div>
+        <div class="field"><label>Username *</label><input name="username" required></div>
+        <div class="field"><label>No. WhatsApp</label><input name="noWa"></div>
+        <div class="field"><label>Alamat</label><input name="alamat"></div>
+        <div class="field"><label>Wilayah</label><select name="wilayah"><option value="">Pilih wilayah</option>${["DI. Yogyakarta","Jateng 1","Jateng 2","Jateng 3","Jatim","Solo Raya"].map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join("")}</select></div>
+        <div class="field"><label>Password baru <span class="muted">(kosongkan jika tidak diubah)</span></label><input type="password" name="password" minlength="4" placeholder="Minimal 4 karakter"></div>
+        <div class="field fullrow actions"><button type="submit">Simpan Perubahan</button><button type="button" class="secondary" id="cancelEditAmil">Batal</button></div>
+      </form></div>
+      <div class="panel"><h2>Daftar Amil</h2><div class="table-wrap"><table><thead><tr><th>ID Amil</th><th>Nama</th><th>Username</th><th>Wilayah</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${amils.map(a=>`<tr><td>${esc(a.id)}</td><td>${esc(a.name)}</td><td>${esc(a.username)}</td><td>${esc(a.wilayah)}</td><td>${esc(a.status)}</td><td><div class="actions"><button type="button" class="secondary edit-amil-btn" data-id="${esc(a.id)}">Edit</button><button type="button" class="secondary" onclick="toggleAmil('${esc(a.id)}','${a.status==='Aktif'?'Nonaktif':'Aktif'}')">${a.status==='Aktif'?'Nonaktifkan':'Aktifkan'}</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada amil.</td></tr>'}</tbody></table></div></div>`;
+    $('amilForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const d=Object.fromEntries(new FormData(e.target).entries());
+      try{await call('createAmil',state.token,d);await showPopup('Akun amil berhasil dibuat.','Berhasil');await renderAmils();}
+      catch(err){await showPopup(err.message,'Gagal');}
+    });
+    $('content').querySelectorAll('.edit-amil-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const a=amils.find(x=>String(x.id)===btn.dataset.id);
+        if(!a)return;
+        const panel=$('editAmilPanel'),form=$('editAmilForm');
+        form.elements.id.value=a.id;
+        form.elements.nama.value=a.name||'';
+        form.elements.username.value=a.username||'';
+        form.elements.noWa.value=a.noWa||'';
+        form.elements.alamat.value=a.alamat||'';
+        form.elements.wilayah.value=a.wilayah||'';
+        form.elements.password.value='';
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+    $('cancelEditAmil').addEventListener('click',()=>{$('editAmilForm').reset();$('editAmilPanel').classList.add('hidden');});
+    $('editAmilForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const d=Object.fromEntries(new FormData(e.target).entries());
+      const id=d.id;delete d.id;
+      try{
+        await call('updateAmil',state.token,id,d);
+        await showPopup('Data Amil berhasil diperbarui.','Berhasil');
+        await renderAmils();
+      }catch(err){await showPopup(err.message,'Gagal');}
+    });
+  }
+  async function toggleAmil(id,status){try{await call('setUserStatus',state.token,id,status);await renderAmils();}catch(err){await showPopup(err.message,'Gagal');}}
+  $('logoutBtn').addEventListener('click',async()=>{try{await call('logout',state.token);}catch(e){}state.token=null;state.user=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('password').value='';});
+</script>
+
+<!-- Modal Notifikasi & Konfirmasi SIMF (Pengganti alert/confirm browser) -->
+<div id="simfDialogModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; border-radius:16px; max-width:420px; width:100%; padding:24px; box-shadow:0 20px 30px -5px rgba(0,0,0,0.25);">
+    <h3 id="simfDialogTitle" style="margin:0 0 10px; font-size:17px; color:#031F66;">SIMF — Rumah Amil Indonesia</h3>
+    <p id="simfDialogMsg" style="margin:0 0 20px; color:#334155; font-size:14px; line-height:1.5; white-space:pre-line;"></p>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button type="button" id="simfDialogCancel" class="secondary" style="border-radius:99px; padding:9px 18px;">Batal</button>
+      <button type="button" id="simfDialogOk" style="border-radius:99px; padding:9px 22px;">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Reject Setoran (Admin) -->
+<div id="rejectModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; border-radius:12px; max-width:440px; width:100%; padding:22px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 6px; color:#b91c1c;">Tolak Pengajuan Setoran</h3>
+    <p id="rejectSetoranLabel" style="margin:0 0 12px; color:#475569; font-size:13px;"></p>
+    <input type="hidden" id="rejectSetoranId">
+    <label style="margin-top:0;">Alasan Penolakan *</label>
+    <textarea id="rejectReasonInput" rows="3" placeholder="Tuliskan alasan penolakan (misal: Nominal pada bukti transfer tidak sesuai / foto buram)" required></textarea>
+    <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="secondary" onclick="closeRejectModal()">Batal</button>
+      <button type="button" class="danger" id="confirmRejectBtn" onclick="submitRejectSetoran()">Simpan Penolakan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Kuitansi PDF & Share WhatsApp -->
+<div id="receiptModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; border-radius:12px; max-width:440px; width:100%; padding:22px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 8px; color:#0f2964;">Kuitansi Donasi PDF</h3>
+    <p id="receiptStatusText" style="margin:0 0 16px; color:#475569; font-size:14px;">
+      Sedang membuat file PDF kuitansi...
+    </p>
+
+    <div id="receiptActions" style="display:none; flex-direction:column; gap:10px;">
+      <a id="btnOpenPdf" href="#" target="_blank" rel="noopener"
+         style="display:block; text-align:center; background:#0f2964; color:#fff; padding:10px 14px; border-radius:8px; text-decoration:none; font-weight:600;">
+        👁️ Lihat / Unduh Kuitansi (PDF)
+      </a>
+
+      <a id="btnShareWa" href="#" target="_blank" rel="noopener"
+         style="display:block; text-align:center; background:#16a34a; color:#fff; padding:10px 14px; border-radius:8px; text-decoration:none; font-weight:600;">
+        📲 Kirim Kuitansi via WhatsApp
+      </a>
+
+      <small id="receiptWaHint" style="color:#64748b; text-align:center; display:block;"></small>
+    </div>
+
+    <div style="margin-top:16px; text-align:right;">
+      <button type="button" onclick="closeReceiptModal()"
+              style="background:#e2e8f0; color:#1e293b; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600;">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openReceiptModal(transactionId) {
+    const modal = document.getElementById('receiptModal');
+    const statusText = document.getElementById('receiptStatusText');
+    const actions = document.getElementById('receiptActions');
+    const waHint = document.getElementById('receiptWaHint');
+
+    modal.style.display = 'flex';
+    actions.style.display = 'none';
+    statusText.textContent = 'Sedang membuat PDF kuitansi untuk ' + transactionId + '...';
+
+    const activeToken = (typeof state !== 'undefined' && state.token) ? state.token : localStorage.getItem('SIMF_TOKEN');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        statusText.innerHTML = 'Kuitansi PDF untuk <strong>' + esc(res.donorName) + '</strong> berhasil dibuat.';
+        document.getElementById('btnOpenPdf').href = res.pdfUrl;
+        document.getElementById('btnShareWa').href = res.waUrl;
+        waHint.textContent = res.waPhone
+          ? 'Nomor tujuan otomatis: +' + res.waPhone
+          : 'Nomor WA donatur kosong — Anda dapat memilih kontak di WhatsApp.';
+        actions.style.display = 'flex';
+      })
+      .withFailureHandler(function(err) {
+        statusText.innerHTML = '<span style="color:#dc2626;">Gagal: ' + esc(err.message || err) + '</span>';
+      })
+      .generateDonationReceipt(activeToken, transactionId);
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').style.display = 'none';
+  }
+</script>
+</body>
+</html>
